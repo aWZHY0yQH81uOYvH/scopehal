@@ -422,42 +422,52 @@ public:
 		{"SDS800X HD", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"SDS1000X HD", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"SDS2000X HD", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"SDS3000X HD", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"SDS2000X+", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"SDS1000X-E", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"SDS2000X-E", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"SDS5000X", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"SDS6000A/L/Pro", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"SDS7000A", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		};
 	}

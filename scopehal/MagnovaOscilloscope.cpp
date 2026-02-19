@@ -374,6 +374,7 @@ std::vector<SCPIInstrumentModel> MagnovaOscilloscope::GetDriverSupportedModels()
 	{"Magnova", {
 		{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5025" },
 		{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+		{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 	}}
 	};
 }

@@ -82,7 +82,12 @@ set(SCOPEHAL_SOURCES
 	SCPISocketCANTransport.cpp
 	SCPIUARTTransport.cpp
 	SCPIHIDTransport.cpp
+	SCPITMClibusbTransport.cpp
 	SCPIDevice.cpp
+
+	libsigrok-scpi_usbtmc_libusb.cpp
+	libsigrok-usb.cpp
+	libsigrok-device.cpp
 
 	IBISParser.cpp
 	SParameters.cpp
@@ -249,6 +254,9 @@ add_library(scopehal SHARED
 # https://sdk.lunarg.com/sdk/download/1.3.224.1/windows/VulkanSDK-1.3.224.1-Installer.exe
 # https://github.com/KhronosGroup/glslang.git (tags/sdk-1.3.224.1) static lib (SPIRV* glslang OGLCompiler GenericCodeGen MachineIndependent OSDependent)
 
+pkg_check_modules(LIBUSB REQUIRED IMPORTED_TARGET libusb-1.0)
+pkg_check_modules(GLIB REQUIRED IMPORTED_TARGET glib-2.0)
+
 target_link_libraries(scopehal
 	xptools
 	log
@@ -259,6 +267,8 @@ target_link_libraries(scopehal
 	Vulkan::Headers
 	glslang::glslang
 	glfw
+	PkgConfig::LIBUSB
+	PkgConfig::GLIB
 	${WIN_LIBS}
 	)
 

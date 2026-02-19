@@ -191,6 +191,7 @@ void TransportStaticInit()
 // https://github.com/glscopeclient/scopehal/issues/519
 	AddTransportClass(SCPITMCTransport);
 #endif
+	AddTransportClass(SCPITMClibusbTransport);
 	AddTransportClass(SCPITwinLanTransport);
 	AddTransportClass(SCPIUARTTransport);
 	AddTransportClass(SCPIHIDTransport);

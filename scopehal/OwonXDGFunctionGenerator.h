@@ -87,10 +87,12 @@ public:
 		{"Owon XDG 2000", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:3000" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"Owon XDG 3000", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:3000" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}}
 		};
 	}

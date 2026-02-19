@@ -153,30 +153,37 @@ public:
 		{"Rigol DHO800", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5555" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"Rigol DHO900", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5555" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"Rigol DHO1000", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5555" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"Rigol DHO4000", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5555" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"Rigol DS1100D/E", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5555" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"Rigol DS1000Z", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5555" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		{"Rigol MSO5000", {
 			{ SCPITransportType::TRANSPORT_LAN, "<ip_address>:5555" },
 			{ SCPITransportType::TRANSPORT_USBTMC, "/dev/usbtmc<x>" },
+			{ SCPITransportType::TRANSPORT_USBTMC_LIBUSB, "<vid>:<pid>" },
 		}},
 		};
 	}

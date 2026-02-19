@@ -141,6 +141,8 @@ uint32_t GetComputeBlockCount(size_t numGlobal, size_t blockSize);
 #include "SCPITMCTransport.h"
 #endif
 
+#include "SCPITMClibusbTransport.h"
+
 #include "FlowGraphNode.h"
 #include "SinkNode.h"
 #include "Instrument.h"

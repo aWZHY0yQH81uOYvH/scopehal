@@ -286,6 +286,7 @@ string to_string(SCPITransportType transportType)
 	{
 		case SCPITransportType::TRANSPORT_LAN: return "lan";
 		case SCPITransportType::TRANSPORT_USBTMC: return "usbtmc";
+		case SCPITransportType::TRANSPORT_USBTMC_LIBUSB: return "usbtmc-libusb";
 		case SCPITransportType::TRANSPORT_UART: return "uart";
 		case SCPITransportType::TRANSPORT_HID: return "hid";
 		case SCPITransportType::TRANSPORT_NULL: return "null";
