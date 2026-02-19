@@ -563,7 +563,7 @@ unsigned int RigolOscilloscope::GetChannelBandwidthLimit(size_t i)
 			return m_channelBandwidthLimits[i];
 	}
 
-	auto reply = Trim(m_transport->SendCommandQueuedWithReply(m_channels[i]->GetHwname() + ":BWL?"));
+	auto reply = Trim(m_transport->SendCommandQueuedWithReply(":" + m_channels[i]->GetHwname() + ":BWL?"));
 
 	lock_guard<recursive_mutex> lock2(m_cacheMutex);
 	if(reply == "20M")
@@ -782,7 +782,7 @@ bool RigolOscilloscope::AcquireData()
 	if(m_protocol == DS)
 		maxpoints = 250 * 1000;
 	else if(m_protocol == DS_OLD)
-		maxpoints = 8192;	 // FIXME
+		maxpoints = 1048576;
 	else if(m_protocol == MSO5)
 		maxpoints = GetSampleDepth();	 //You can use 250E6 points too, but it is very slow
 
@@ -800,7 +800,7 @@ bool RigolOscilloscope::AcquireData()
 		if(m_protocol == DS_OLD)
 		{
 			yreference = 0;
-			npoints = maxpoints;
+			npoints = GetSampleDepth();
 
 			yincrement = GetChannelVoltageRange(i, 0) / 256.0f;
 			yorigin = GetChannelOffset(i, 0);
@@ -1182,6 +1182,31 @@ static std::map<uint64_t, double> dhoHighSampleRates {
 	{ 4 * 1000 * 1000 * 1000U, 10},
 };
 
+static std::vector<uint64_t> dsoldSampleRates {
+	100,
+	250,
+	500,
+	1000,
+	2500,
+	5000,
+	10 * 1000,
+	25 * 1000,
+	50 * 1000,
+	100 * 1000,
+	250 * 1000,
+	500 * 1000,
+	1000 * 1000,
+	2500 * 1000,
+	5000 * 1000,
+	10 * 1000 * 1000,
+	25 * 1000 * 1000,
+	50 * 1000 * 1000,
+	100 * 1000 * 1000,
+	250 * 1000 * 1000,
+	500 * 1000 * 1000,
+	1000 * 1000 * 1000,
+};
+
 vector<uint64_t> RigolOscilloscope::GetSampleRatesNonInterleaved()
 {
 	//FIXME
@@ -1228,6 +1253,12 @@ vector<uint64_t> RigolOscilloscope::GetSampleRatesNonInterleaved()
 			else break;
 		}
 	}
+	else if(m_protocol == DS_OLD)
+	{
+		ret = dsoldSampleRates;
+		int nch = min(GetEnabledChannelCount(), 1);
+		*ret.rbegin() /= nch;
+	}
 	else
 		LogError("RigolOscilloscope::GetSampleRatesNonInterleaved not implemented for this model\n");
 	return ret;
@@ -1247,6 +1278,12 @@ set<Oscilloscope::InterleaveConflict> RigolOscilloscope::GetInterleaveConflicts(
 	{	// No interleave conflicts possible on DHO models
 		return {};
 	}
+
+	if(m_protocol == DS_OLD)
+	{
+		return {};
+	}
+
 	//FIXME
 	set<Oscilloscope::InterleaveConflict> ret;
 	LogError("RigolOscilloscope::GetInterleaveConflicts not implemented for this model\n");
@@ -1295,6 +1332,12 @@ vector<uint64_t> RigolOscilloscope::GetSampleDepthsNonInterleaved()
 			else break;
 		}
 	}
+	else if(m_protocol == DS_OLD)
+	{
+		int n = GetEnabledChannelCount();
+		ret.push_back(16384 / n);
+		ret.push_back(1048576 / n);
+	}
 	else
 		LogError("RigolOscilloscope::GetSampleDepthsNonInterleaved not implemented for this model\n");
 	return ret;
@@ -1304,6 +1347,10 @@ vector<uint64_t> RigolOscilloscope::GetSampleDepthsInterleaved()
 {
 	if(m_protocol == DHO)
 	{	// Sample Depths are dynamical (depending on the number of active channels) in DHO models
+		return GetSampleDepthsNonInterleaved();
+	}
+	else if(m_protocol == DS_OLD)
+	{
 		return GetSampleDepthsNonInterleaved();
 	}
 	else
@@ -1334,11 +1381,19 @@ uint64_t RigolOscilloscope::GetSampleDepth()
 	if(m_mdepthValid)
 		return m_mdepth;
 
-	auto ret = Trim(m_transport->SendCommandQueuedWithReply(":ACQ:MDEP?"));
+	if(m_protocol == DS_OLD) {
+		auto mdepth = m_transport->SendCommandQueuedWithReply(":ACQ:MEMD?");
+		if(mdepth.find("LONG") != string::npos)
+			m_mdepth = GetSampleDepthsInterleaved()[1];
+		else
+			m_mdepth = GetSampleDepthsInterleaved()[0];
+	} else {
+		auto ret = Trim(m_transport->SendCommandQueuedWithReply(":ACQ:MDEP?"));
+		double depth;
+		sscanf(ret.c_str(), "%lf", &depth);
+		m_mdepth = (uint64_t)depth;
+	}
 
-	double depth;
-	sscanf(ret.c_str(), "%lf", &depth);
-	m_mdepth = (uint64_t)depth;
 	m_mdepthValid = true;
 	return m_mdepth;
 }
@@ -1434,9 +1489,13 @@ void RigolOscilloscope::SetSampleDepth(uint64_t depth)
 				LogError("Invalid memory depth for channel: %" PRIu64 "\n", depth);
 		}
 	}
+	else if(m_protocol == DS_OLD)
+	{
+		m_transport->SendCommandQueued(depth > 100000 ? ":ACQ:MEMD LONG" : ":ACQ:MEMD NORMAL");
+	}
 	else
 	{
-		LogError("Memory depth setting not implemented for this series");
+		LogError("Memory depth setting not implemented for this series\n");
 	}
 	m_mdepthValid = false;
 }
@@ -1470,7 +1529,12 @@ void RigolOscilloscope::SetTriggerOffset(int64_t offset)
 	int64_t rate = GetSampleRate();
 	int64_t halfdepth = GetSampleDepth() / 2;
 	int64_t halfwidth = static_cast<int64_t>(round(FS_PER_SECOND * halfdepth / rate));
-	m_transport->SendCommandQueued(string(":TIM:MAIN:OFFS ") + to_string((halfwidth - offset) * SECONDS_PER_FS));
+
+	const char *cmd = ":TIM:MAIN:OFFS ";
+	if(m_protocol == DS_OLD)
+		cmd = ":TIM:OFFS ";
+
+	m_transport->SendCommandQueued(string(cmd) + to_string((halfwidth - offset) * SECONDS_PER_FS));
 }
 
 int64_t RigolOscilloscope::GetTriggerOffset()
@@ -1482,7 +1546,11 @@ int64_t RigolOscilloscope::GetTriggerOffset()
 			return m_triggerOffset;
 	}
 
-	auto reply = Trim(m_transport->SendCommandQueuedWithReply(":TIM:MAIN:OFFS?"));
+	const char *cmd = ":TIM:MAIN:OFFS? ";
+	if(m_protocol == DS_OLD)
+		cmd = ":TIM:OFFS? ";
+
+	auto reply = Trim(m_transport->SendCommandQueuedWithReply(cmd));
 
 	lock_guard<recursive_mutex> lock(m_cacheMutex);
 
@@ -1548,6 +1616,14 @@ void RigolOscilloscope::PullEdgeTrigger()
 
 	//Source
 	auto reply = Trim(m_transport->SendCommandQueuedWithReply(":TRIG:EDGE:SOUR?"));
+
+	// Make channel names consistent
+	if(m_protocol == DS_OLD) {
+		const auto place = reply.find("CH");
+		if(place != string::npos)
+			reply.replace(place, 2, "CHAN");
+	}
+	
 	auto chan = GetOscilloscopeChannelByHwName(reply);
 	et->SetInput(0, StreamDescriptor(chan, 0), true);
 	if(!chan)
